@@ -1,0 +1,4 @@
+## 2024-05-24 - [Hardcoded JWT Secret Fallback Removed]
+**Vulnerability:** A fallback for `process.env.SECRET_KEY` was hardcoded to `'Akshat@123'` in `routes/users.js` during JWT signing.
+**Learning:** This could lead to a situation where the application fails to configure properly in production and defaults to a known secret, allowing attackers to forge JWT tokens and gain unauthorized access to any user account.
+**Prevention:** Always ensure that secrets are exclusively loaded from environment variables and fail securely (e.g. log a CRITICAL error and return a 500 status) if the required environment variable is not present.
