@@ -107,7 +107,13 @@ router.post('/login', async (req,res) => {
         return res.status(401).json({ error : 'Wrong password or try using registering first' });
     }
 
-    const token = jwt.sign({email: user.email}, process.env.SECRET_KEY || 'Akshat@123', {expiresIn: '1h'}); //yeh line error
+    const secret = process.env.SECRET_KEY;
+    if (!secret) {
+        console.error('CRITICAL: JWT SECRET_KEY is not configured.');
+        return res.status(500).json({ error: 'Internal server error' });
+    }
+
+    const token = jwt.sign({email: user.email}, secret, {expiresIn: '1h'});
     res.status(200).json({token});
 });
 
