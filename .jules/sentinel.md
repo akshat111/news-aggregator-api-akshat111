@@ -1,0 +1,4 @@
+## 2026-03-21 - Hardcoded JWT Secret Fallback and Sensitive Data in Logs
+**Vulnerability:** A hardcoded fallback value (`'Akshat@123'`) was used for `SECRET_KEY` during JWT token signing in `routes/users.js`. Additionally, the token itself and the decoded user payload were being logged using `console.log` in `middlewares/auth.js`.
+**Learning:** Hardcoding a secret fallback defeats the purpose of environment variables. If the environment variable isn't loaded correctly in production, the app silently falls back to a compromised, widely-known key. Furthermore, logging tokens and decoded JWT user payloads to the console can expose sensitive session data to monitoring tools and server logs, allowing session hijacking.
+**Prevention:** Remove fallback values for sensitive environment variables like `SECRET_KEY`; instead, fail loudly or cleanly handle the missing configuration. Strictly avoid logging headers, authorization tokens, or decrypted user payloads.
