@@ -1,0 +1,4 @@
+## 2024-05-18 - Hardcoded JWT Secret Key Fallback
+**Vulnerability:** The application was using a hardcoded secret key fallback (`'Akshat@123'`) when signing JWT tokens in `routes/users.js` if the environment variable `SECRET_KEY` was missing. The `.env` file containing secrets was also committed to the repository.
+**Learning:** Hardcoded fallbacks undermine environment variable configurations and lead to easily exploitable default setups. If the fallback value is leaked (e.g., in open source repos or to anyone with source code access), all JWT tokens can be forged.
+**Prevention:** Always fail securely by refusing to sign or verify tokens if the cryptographic secret is missing from the environment, and ensure `.env` files are never tracked in version control.
