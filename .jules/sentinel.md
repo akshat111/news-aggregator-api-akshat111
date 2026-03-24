@@ -1,0 +1,4 @@
+## 2024-03-24 - [Remove Hardcoded JWT Secret Fallbacks]
+**Vulnerability:** Found a hardcoded fallback JWT secret (`'Akshat@123'`) in `routes/users.js` being used in case the `SECRET_KEY` environment variable was omitted. A commented-out secret (`'Akshat@123'`) also existed in `middlewares/auth.js`.
+**Learning:** Hardcoding a secret as a fallback provides a false sense of security and risks deploying a predictable and easily exploitable token signing key. Attackers aware of the fallback can forge tokens and bypass authentication entirely if an environment is misconfigured.
+**Prevention:** Never use default or fallback secrets in source code. Applications must validate the presence of necessary secrets at runtime or startup and fail securely (e.g., throwing a `500 Internal Server Error`) rather than resorting to insecure defaults.
