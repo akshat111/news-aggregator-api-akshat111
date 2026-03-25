@@ -1,5 +1,4 @@
 const jwt = require('jsonwebtoken');
-//const SECRET_KEY = 'Akshat@123';
 
 function authenticationToken(req, res, next) {
     const authHeader = req.headers['authorization'];
@@ -8,6 +7,11 @@ function authenticationToken(req, res, next) {
     const token = authHeader.split(' ')[1];
     console.log("Token:", token); // checking the token
     if(!token) return res.status(401).json({ error: 'Token missing'}); //again check if token is present
+
+    if (!process.env.SECRET_KEY) {
+        console.error('CRITICAL: SECRET_KEY environment variable is not set');
+        return res.status(500).json({ error: 'Internal server error' });
+    }
 
     jwt.verify(token, process.env.SECRET_KEY, (err, user) => {
         if (err) {
