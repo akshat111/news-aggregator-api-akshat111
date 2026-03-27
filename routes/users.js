@@ -15,6 +15,12 @@ const users = require('./data'); //  data.js yhav se le lega
 
  const NEWS_API_KEY = process.env.NEWS_API_KEY;
 
+// Validate that SECRET_KEY is set in environment
+if (!process.env.SECRET_KEY) {
+    console.error('CRITICAL: SECRET_KEY environment variable is missing.');
+    process.exit(1); // Fail securely on startup if secret key is missing
+}
+
 // //router to fetch news articles
 
 // router.get('/', authenticationToken, async(req,res)=> {
@@ -107,7 +113,7 @@ router.post('/login', async (req,res) => {
         return res.status(401).json({ error : 'Wrong password or try using registering first' });
     }
 
-    const token = jwt.sign({email: user.email}, process.env.SECRET_KEY || 'Akshat@123', {expiresIn: '1h'}); //yeh line error
+    const token = jwt.sign({email: user.email}, process.env.SECRET_KEY, {expiresIn: '1h'}); //yeh line error
     res.status(200).json({token});
 });
 
