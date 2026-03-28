@@ -1,0 +1,4 @@
+## 2024-05-18 - Hardcoded JWT Secret Key Fallback
+**Vulnerability:** A hardcoded string ('Akshat@123') was being used as a fallback for the SECRET_KEY when signing JWTs during user login in `routes/users.js` (`const token = jwt.sign({...}, process.env.SECRET_KEY || 'Akshat@123', ...);`).
+**Learning:** Developers sometimes add hardcoded fallback values for environment variables to make local development easier or to bypass failing tests when environment configurations are missing. This can accidentally be shipped to production, making the application vulnerable to forged tokens if the environment variable fails to load.
+**Prevention:** Never use hardcoded secrets as fallbacks in application code. The application should fail securely (e.g., throwing an error or returning a 500 status code) if a critical secret like a JWT signing key is missing. This forces the deployment environment to be configured correctly.
