@@ -1,0 +1,4 @@
+## 2024-05-24 - Hardcoded JWT Secret Fallback Vulnerability
+**Vulnerability:** A hardcoded string ('Akshat@123') was used as a fallback for the JWT SECRET_KEY during token generation in `routes/users.js`.
+**Learning:** Hardcoded secrets or weak fallback secrets in JWT token generation allow attackers who know the source code or default fallback to trivially forge valid tokens for any user, bypassing authentication completely. It's safer for the application to securely fail (return an error) if a required secret is missing than to fail open or fail insecurely with a known value.
+**Prevention:** Never use OR (`||`) with hardcoded string fallbacks for cryptographic keys or secrets. Always enforce the presence of critical environment variables at startup or before use, and return a safe HTTP 500 error if they are missing.

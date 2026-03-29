@@ -9,6 +9,11 @@ function authenticationToken(req, res, next) {
     console.log("Token:", token); // checking the token
     if(!token) return res.status(401).json({ error: 'Token missing'}); //again check if token is present
 
+    if (!process.env.SECRET_KEY) {
+        console.error("CRITICAL: SECRET_KEY is not set in environment variables");
+        return res.status(500).json({ error: 'Internal server error' });
+    }
+
     jwt.verify(token, process.env.SECRET_KEY, (err, user) => {
         if (err) {
             console.error("JWT verification failed:", err.message);
