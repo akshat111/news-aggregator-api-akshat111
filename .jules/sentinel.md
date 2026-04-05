@@ -1,0 +1,4 @@
+## 2025-02-14 - Prevent Credential and PII Leakage in Application Logs
+**Vulnerability:** JWT authentication tokens and PII (user emails) were directly exposed in application logs via `console.log` statements in `middlewares/auth.js` and `routes/news.js`.
+**Learning:** Debug logging added during development often gets left in production code. Exposing raw JWTs allows for session hijacking, and exposing emails in cache keys violates user privacy.
+**Prevention:** Avoid logging sensitive data such as tokens, passwords, and PII. Always scrub or omit sensitive parameters from log statements, and implement automated linters (like eslint-plugin-security) to catch unintentional debug logging.
