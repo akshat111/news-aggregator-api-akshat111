@@ -1,0 +1,4 @@
+## 2024-05-18 - Logging Sensitive Data and Hardcoded Secret Fallbacks
+**Vulnerability:** Found `console.log` statements outputting raw JWT tokens, decoded user objects containing PII (email), and cache keys containing user emails. Also found a hardcoded secret fallback (`'Akshat@123'`) used for signing JWTs if the environment variable `SECRET_KEY` was missing.
+**Learning:** These practices expose critical authentication materials and PII to logs, and a hardcoded secret fallback guarantees token spoofability if the application starts in an incorrectly configured environment.
+**Prevention:** Never log authentication tokens, passwords, or PII. For JWT signing, enforce the presence of environment variables (e.g. `process.env.SECRET_KEY`) and fail securely rather than falling back to known/hardcoded defaults.
