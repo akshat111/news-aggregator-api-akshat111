@@ -6,15 +6,15 @@ function authenticationToken(req, res, next) {
     if (!authHeader) return res.status(401).json({ error: 'Token missing' });
 
     const token = authHeader.split(' ')[1];
-    console.log("Token:", token); // checking the token
     if(!token) return res.status(401).json({ error: 'Token missing'}); //again check if token is present
 
     jwt.verify(token, process.env.SECRET_KEY, (err, user) => {
         if (err) {
-            console.error("JWT verification failed:", err.message);
+            // 🛡️ Sentinel: Don't log sensitive error details that might leak info
+            console.error("JWT verification failed");
             return res.status(403).json({ error: 'Invalid token'})
         };
-         console.log("Decoded user:", user);
+        // 🛡️ Sentinel: Removed logging of decoded user which contains PII
         req.user = user;
         next();
     });

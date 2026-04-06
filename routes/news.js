@@ -27,7 +27,7 @@ router.get('/', authenticationToken, async (req, res) => {
       const now = Date.now();
 
       if (cachedData && (now - cachedData.timestamp < CACHE_TTL)) {
-        console.log('Using cached data for:', cacheKey);
+        // 🛡️ Sentinel: Removed logging of cacheKey which contains user email (PII)
         allArticles = allArticles.concat(cachedData.articles);
       } else {
         const response = await axios.get('https://newsapi.org/v2/top-headlines', {
