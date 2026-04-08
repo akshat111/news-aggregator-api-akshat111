@@ -1,0 +1,4 @@
+## 2025-04-08 - [Sensitive Logging and Insecure Defaults]
+**Vulnerability:** Found `SECRET_KEY` falling back to a hardcoded string `'Akshat@123'` during JWT signing. Found raw JWTs, decoded user objects (PII), and email-based cache keys being logged to the console using `console.log`.
+**Learning:** The application had an insecure default for JWT signing which could completely compromise token security if `.env` was missing. The application also lacked a centralized, sanitized logging strategy, leading to sensitive authentication data and PII being dumped to stdout.
+**Prevention:** Never use logical OR (`||`) with hardcoded strings for cryptographic keys. Implement fail-secure logic to crash or return 500 errors if critical secrets are missing. Do not log raw authorization headers or decoded token payloads; log only user IDs or transaction IDs.
