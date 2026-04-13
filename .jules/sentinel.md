@@ -1,0 +1,4 @@
+## 2025-02-27 - JWT Secret Handling & Token Leakage Fixes
+**Vulnerability:** A hardcoded JWT secret fallback ('Akshat@123') existed in routes/users.js, allowing attackers to forge tokens if SECRET_KEY was missing. Additionally, sensitive JWT tokens and decoded user payload data were explicitly logged to the console in middlewares/auth.js.
+**Learning:** Hardcoded fallbacks are often introduced for development convenience but pose a critical risk in production. Explicit token logging risks exposing active sessions via monitoring tools. Synchronous verification errors in `jsonwebtoken` can crash the app if the secret is missing.
+**Prevention:** Always fail securely by throwing an error or returning 500 when mandatory security configuration (like SECRET_KEY) is missing. Never log authorization headers or decoded JWT payloads.
