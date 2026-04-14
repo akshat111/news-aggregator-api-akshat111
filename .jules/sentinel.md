@@ -1,0 +1,4 @@
+## 2024-04-14 - Hardcoded JWT Secret and Sensitive Logging
+**Vulnerability:** A hardcoded JWT secret ('Akshat@123') was being used as a fallback if the SECRET_KEY environment variable was not set, allowing anyone to forge tokens. Additionally, sensitive authentication tokens and decoded user objects (PII) were being printed to console logs.
+**Learning:** These vulnerabilities exist when environment variables are not strictly enforced and when development debug logs (which expose secrets or user information) are not removed before production deployment.
+**Prevention:** Implement strict environment variable validation (failing securely rather than using insecure fallbacks). Avoid logging sensitive information such as secrets, credentials, tokens, or PII. Implement automated checks for secrets and sensitive data exposure during code review or CI/CD pipelines.
