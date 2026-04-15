@@ -1,0 +1,4 @@
+## 2025-02-13 - Hardcoded JWT Secret and PII Exposure
+**Vulnerability:** A hardcoded fallback secret ('Akshat@123') was used for JWT signing if the SECRET_KEY environment variable was missing. Additionally, raw JWT tokens and decoded user objects (PII) were logged to the console during authentication.
+**Learning:** Hardcoded fallbacks undermine security by ensuring tokens are predictable if the environment isn't correctly configured. Logging tokens and user objects exposes sensitive information and PII in system logs, posing a significant data breach risk.
+**Prevention:** Fail securely (e.g., return a 500 error) if critical environment variables like SECRET_KEY are missing, rather than using weak fallbacks. Sanitize logs to ensure sensitive data (tokens, PII) is never output to the console.
