@@ -7,7 +7,7 @@ const authenticationToken = require('../middlewares/auth');
 const users = require('./data'); // data.js from which users will be imported
 const NEWS_API_KEY = process.env.NEWS_API_KEY;
 
-const cache = {}; // key: email|category|language, value: { timestamp, articles }
+const cache = {}; // key: category|language, value: { timestamp, articles }
 const CACHE_TTL = 10 * 60 * 1000; // 10 minutes
 
 router.get('/', authenticationToken, async (req, res) => {
@@ -22,7 +22,7 @@ router.get('/', authenticationToken, async (req, res) => {
     let allArticles = [];
 
     for (const category of categories) {
-      const cacheKey = `${user.email}|${category}|${language[0] || 'en'}`;
+      const cacheKey = `${category}|${language[0] || 'en'}`;
       const cachedData = cache[cacheKey];
       const now = Date.now();
 
