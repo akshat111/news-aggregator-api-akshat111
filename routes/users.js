@@ -70,6 +70,10 @@ router.post('/signup', async (req, res) => {
         return res.status(400).json({ error: 'All fields are required' });
     }
 
+    if (typeof password !== 'string') {
+        return res.status(400).json({ error: 'Invalid password format' });
+    }
+
     // Validate email format
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!emailRegex.test(email)) {
@@ -82,33 +86,52 @@ router.post('/signup', async (req, res) => {
     }
 
     // Hash and store user
-    const hashedPassword = await bcrypt.hash(password, 10);
-    users.push({
-        name,
-        email,
-        password: hashedPassword,
-        preferences: preferences || { categories: [], language: [] },
-        readArticles: [] // Initialize readArticles array
-    });
-    res.status(200).json({ message: 'User created successfully' });
+    try {
+        const hashedPassword = await bcrypt.hash(password, 10);
+        users.push({
+            name,
+            email,
+            password: hashedPassword,
+            preferences: preferences || { categories: [], language: [] },
+            readArticles: [] // Initialize readArticles array
+        });
+        res.status(200).json({ message: 'User created successfully' });
+    } catch (error) {
+        console.error('Error during signup');
+        res.status(500).json({ error: 'Internal server error' });
+    }
 });
 
 //login
 
 router.post('/login', async (req,res) => {
     const {email, password} = req.body;
+
+    if (!email || !password || typeof password !== 'string') {
+        return res.status(400).json({ error: 'Email and valid password string are required' });
+    }
+
     const user = users.find(u => u.email === email);
     if( !user) {
         return res.status(401).json({ error: 'Invalid email or try using registering first'})
     }
 
-    const valid = await bcrypt.compare(password, user.password);
-    if(!valid) {
-        return res.status(401).json({ error : 'Wrong password or try using registering first' });
-    }
+    try {
+        const valid = await bcrypt.compare(password, user.password);
+        if(!valid) {
+            return res.status(401).json({ error : 'Wrong password or try using registering first' });
+        }
 
-    const token = jwt.sign({email: user.email}, process.env.SECRET_KEY || 'Akshat@123', {expiresIn: '1h'}); //yeh line error
-    res.status(200).json({token});
+        if (!process.env.SECRET_KEY) {
+            console.error('SECRET_KEY environment variable is not defined');
+            return res.status(500).json({ error: 'Internal server error' });
+        }
+        const token = jwt.sign({email: user.email}, process.env.SECRET_KEY, {expiresIn: '1h'});
+        res.status(200).json({token});
+    } catch (error) {
+        console.error('Error during login');
+        res.status(500).json({ error: 'Internal server error' });
+    }
 });
 
 // /users/preference (auth required) -- GET 

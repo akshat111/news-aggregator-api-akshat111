@@ -29,6 +29,17 @@ tap.test('POST /users/signup with missing email', async (t) => {
     t.end();
 });
 
+tap.test('POST /users/signup with invalid password type', async (t) => {
+    const response = await server.post('/users/signup').send({
+        name: mockUser.name,
+        email: 'test@example.com',
+        password: { foo: 'bar' }
+    });
+    t.equal(response.status, 400);
+    t.same(response.body, { error: 'Invalid password format' });
+    t.end();
+});
+
 tap.test('POST /users/login', async (t) => { 
     const response = await server.post('/users/login').send({
         email: mockUser.email,
@@ -46,6 +57,16 @@ tap.test('POST /users/login with wrong password', async (t) => {
         password: 'wrongpassword'
     });
     t.equal(response.status, 401);
+    t.end();
+});
+
+tap.test('POST /users/login with invalid password type', async (t) => {
+    const response = await server.post('/users/login').send({
+        email: mockUser.email,
+        password: { foo: 'bar' }
+    });
+    t.equal(response.status, 400);
+    t.same(response.body, { error: 'Email and valid password string are required' });
     t.end();
 });
 
