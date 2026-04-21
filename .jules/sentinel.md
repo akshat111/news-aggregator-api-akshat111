@@ -1,0 +1,4 @@
+## 2024-03-22 - [Critical] Hardcoded JWT Secret Fallback
+**Vulnerability:** A hardcoded secret fallback ('Akshat@123') was used when signing JWTs if the environment variable SECRET_KEY was missing.
+**Learning:** This exposes all generated tokens to anyone with access to the source code, nullifying the security of the application's authentication system if the .env configuration is missing in production. Hardcoding secrets in any context, even as fallbacks, introduces critical vulnerabilities.
+**Prevention:** Fail securely if sensitive configurations (like secret keys) are missing instead of falling back to predictable defaults. In this case, an explicit 500 error prevents operations without proper configuration.
