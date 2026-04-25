@@ -70,6 +70,10 @@ router.post('/signup', async (req, res) => {
         return res.status(400).json({ error: 'All fields are required' });
     }
 
+    if (typeof password !== 'string') {
+        return res.status(400).json({ error: 'Invalid password format' });
+    }
+
     // Validate email format
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!emailRegex.test(email)) {
@@ -79,6 +83,10 @@ router.post('/signup', async (req, res) => {
     // Validate password length
     if (password.length < 6) {
         return res.status(400).json({ error: 'Password must be at least 6 characters long' });
+    }
+
+    if (password.length > 72) {
+        return res.status(400).json({ error: 'Password too long' });
     }
 
     // Hash and store user
@@ -97,6 +105,15 @@ router.post('/signup', async (req, res) => {
 
 router.post('/login', async (req,res) => {
     const {email, password} = req.body;
+
+    if (typeof password !== 'string') {
+        return res.status(400).json({ error: 'Invalid password format' });
+    }
+
+    if (password.length > 72) {
+        return res.status(400).json({ error: 'Password too long' });
+    }
+
     const user = users.find(u => u.email === email);
     if( !user) {
         return res.status(401).json({ error: 'Invalid email or try using registering first'})
@@ -107,7 +124,12 @@ router.post('/login', async (req,res) => {
         return res.status(401).json({ error : 'Wrong password or try using registering first' });
     }
 
-    const token = jwt.sign({email: user.email}, process.env.SECRET_KEY || 'Akshat@123', {expiresIn: '1h'}); //yeh line error
+    if (!process.env.SECRET_KEY) {
+        console.error("Critical: SECRET_KEY environment variable is not set");
+        return res.status(500).json({ error: 'Internal Server Error' });
+    }
+
+    const token = jwt.sign({email: user.email}, process.env.SECRET_KEY, {expiresIn: '1h'}); //yeh line error
     res.status(200).json({token});
 });
 
