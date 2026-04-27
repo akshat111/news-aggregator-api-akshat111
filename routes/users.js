@@ -76,9 +76,15 @@ router.post('/signup', async (req, res) => {
         return res.status(400).json({ error: 'Invalid email format' });
     }
 
-    // Validate password length
+    // Validate password type and length to prevent DoS and crashes
+    if (typeof password !== 'string') {
+        return res.status(400).json({ error: 'Password must be a string' });
+    }
     if (password.length < 6) {
         return res.status(400).json({ error: 'Password must be at least 6 characters long' });
+    }
+    if (password.length > 72) {
+        return res.status(400).json({ error: 'Password must be less than 72 characters' });
     }
 
     // Hash and store user
@@ -97,6 +103,15 @@ router.post('/signup', async (req, res) => {
 
 router.post('/login', async (req,res) => {
     const {email, password} = req.body;
+
+    // Validate password type and length to prevent DoS and crashes
+    if (typeof password !== 'string') {
+        return res.status(400).json({ error: 'Password must be a string' });
+    }
+    if (password.length > 72) {
+        return res.status(400).json({ error: 'Password must be less than 72 characters' });
+    }
+
     const user = users.find(u => u.email === email);
     if( !user) {
         return res.status(401).json({ error: 'Invalid email or try using registering first'})
