@@ -1,0 +1,4 @@
+## 2024-05-18 - Hardcoded Fallback Secret & Sensitive Logging
+**Vulnerability:** JWT signing and verification used a hardcoded fallback secret (`'Akshat@123'`) if `process.env.SECRET_KEY` was missing, and sensitive PII (JWT Token and Decoded User payload) were exposed in standard application logs via `console.log`.
+**Learning:** Fallback defaults for sensitive keys bypass the security provided by environment variables, creating predictable tokens. Logging authentication data inherently stores secrets and user identities in application output, creating secondary exposure points.
+**Prevention:** Always validate critical environment variables and explicitly fail securely (e.g., return HTTP 500) if they are missing. Use generic error logs and completely avoid logging credentials or payload values that could violate security or privacy compliance.
