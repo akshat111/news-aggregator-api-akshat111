@@ -1,0 +1,4 @@
+## 2024-05-01 - Type Confusion DoS in bcrypt password hashing
+**Vulnerability:** The application accepts unvalidated input for passwords during signup and login. Providing an array or object instead of a string to `bcrypt.hash()` or `bcrypt.compare()` causes the underlying C++ binding to throw an unhandled `Error`, completely crashing the Node.js process (Denial of Service).
+**Learning:** `bcrypt` strictly expects strings. Express.js's `express.json()` middleware parses JSON structures as-is, meaning `req.body.password` could be an array (`["123"]`), which bypasses simple falsiness checks (`!password`) and `length` checks if the array has length (like `["a", "b", "c", "d", "e", "f"]`).
+**Prevention:** Always enforce strict type validation for all user input, especially before passing data to sensitive or native modules like `bcrypt`. Use `typeof value === 'string'` for properties expected to be strings.
