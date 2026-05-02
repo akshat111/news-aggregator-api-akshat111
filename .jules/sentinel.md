@@ -1,0 +1,4 @@
+## 2025-05-02 - Removal of Hardcoded Secrets and PII Logging
+**Vulnerability:** A fallback JWT signing secret (`'Akshat@123'`) was hardcoded in `routes/users.js`. Additionally, the raw JWT token and the decoded user payload were logged to the console in `middlewares/auth.js`.
+**Learning:** Hardcoded fallback secrets are used for development convenience but pose a critical risk when deployed in production, as an attacker with access to the codebase can forge authentication tokens. Logging raw tokens and decoded user payloads results in PII leakage and potential unauthorized access through log exposure.
+**Prevention:** Rely strictly on external environment variables (e.g. `process.env.SECRET_KEY`) for cryptographic keys and fail securely (e.g. 500 error) when they are missing. Avoid logging sensitive data, credentials, and PII in application standard output or log streams.
