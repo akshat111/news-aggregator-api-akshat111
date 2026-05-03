@@ -1,0 +1,4 @@
+## 2026-05-03 - [High] Prevent Type Confusion and DoS via Input Validation
+**Vulnerability:** The `/signup` and `/login` endpoints in `routes/users.js` lacked explicit type checking (`typeof value === 'string'`) and length limits for the `email`, `name`, and `password` fields.
+**Learning:** This exposes the application to Type Confusion attacks (e.g., passing arrays or objects instead of strings) and Denial of Service (DoS) attacks (e.g., passing excessively long passwords to `bcrypt.compare`, causing heavy CPU usage).
+**Prevention:** Always validate both the type and maximum length of user inputs on all endpoints, especially before passing them to sensitive functions like `bcrypt.compare` or `bcrypt.hash`. Maximum lengths should be reasonable (e.g., 72 characters for passwords, 255 for emails).
