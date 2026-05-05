@@ -1,0 +1,4 @@
+## 2024-05-24 - Hardcoded Secrets and PII Leakage
+**Vulnerability:** A hardcoded fallback secret ('Akshat@123') was used for JWT signing in `routes/users.js`, and raw JWT tokens and decoded user payloads were logged to the console in `middlewares/auth.js`.
+**Learning:** Hardcoded secrets can easily be exposed in source control, allowing attackers to forge JWT tokens and bypass authentication entirely. Logging sensitive tokens and user data leads to PII leakage in application logs, which can be accessed by unauthorized personnel or systems.
+**Prevention:** Never use fallback secrets in code; enforce the presence of environment variables (e.g., `SECRET_KEY`) and fail securely (500 Internal Server Error) if they are missing. Strictly avoid logging sensitive tokens, passwords, or decoded user objects.
