@@ -1,0 +1,5 @@
+## 2025-02-26 - Critical Security Risks: Hardcoded Fallback Secrets and PII Exposure in Logs
+
+**Vulnerability:** A hardcoded fallback secret ('Akshat@123') was used in `routes/users.js` for signing JWTs when `process.env.SECRET_KEY` was missing. Furthermore, `middlewares/auth.js` logged raw JWTs and decoded PII payloads to the console.
+**Learning:** These practices pose severe security risks: Hardcoded secrets allow complete token forgery if the source code is compromised, and logging raw JWTs or user PII can leak sensitive data into log aggregators and expose credentials. Relying on default fallbacks rather than failing securely when environment configurations are missing is a major flaw.
+**Prevention:** Always fail securely (e.g., returning a 500 status) if critical environment variables (like `SECRET_KEY`) are undefined. Never log sensitive credentials, raw tokens, or personally identifiable information (PII) to standard output. Add strict pre-commit checks and routine security audits to scan for hardcoded credentials and unsafe logging.
