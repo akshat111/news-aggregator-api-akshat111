@@ -1,0 +1,4 @@
+## 2025-05-08 - Type Confusion Denial of Service (DoS) in Auth Endpoints
+**Vulnerability:** Type confusion DoS and CPU exhaustion vulnerability due to lack of `typeof` and maximum length limits on user input (password, email, name) passed to bcrypt and string length operations in user signup and login endpoints.
+**Learning:** Default request body parsers in Express can accept arrays or objects instead of strings, potentially bypassing string-specific logic or crashing the server. Also, excessively long inputs, particularly to the bcrypt library, can monopolize CPU resources.
+**Prevention:** Always perform strict type validation (`typeof value === "string"`) and enforce reasonable maximum length limits for all user input fields before passing them to external libraries like bcrypt or operating on them.
