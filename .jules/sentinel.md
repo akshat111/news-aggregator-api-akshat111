@@ -1,0 +1,4 @@
+## 2025-05-08 - Hardcoded JWT Secret Fallback and Sensitive Data Logging
+**Vulnerability:** A hardcoded secret (`'Akshat@123'`) was used as a fallback during JWT signing, allowing attackers to forge tokens if `SECRET_KEY` was unset. Additionally, the JWT token and decoded user object (containing PII) were logged to the console via `middlewares/auth.js`.
+**Learning:** Developers frequently add hardcoded defaults for ease of local testing or use console.log to debug authorization headers, forgetting to remove them or restrict them from production. This exposes the application to severe authentication bypass and information disclosure.
+**Prevention:** 1. Never use fallback secrets in code; enforce environment variable presence during app startup (fail-fast). 2. Implement linting rules (e.g., eslint-plugin-security) or pre-commit hooks to detect hardcoded secrets and console.logs of sensitive variables.

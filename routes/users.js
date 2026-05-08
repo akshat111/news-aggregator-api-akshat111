@@ -107,7 +107,7 @@ router.post('/login', async (req,res) => {
         return res.status(401).json({ error : 'Wrong password or try using registering first' });
     }
 
-    const token = jwt.sign({email: user.email}, process.env.SECRET_KEY || 'Akshat@123', {expiresIn: '1h'}); //yeh line error
+    const token = jwt.sign({email: user.email}, process.env.SECRET_KEY, {expiresIn: '1h'}); //yeh line error
     res.status(200).json({token});
 });
 
