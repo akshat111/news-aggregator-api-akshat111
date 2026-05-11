@@ -1,0 +1,4 @@
+## 2024-05-12 - Type Confusion and PII/Secret Leakage
+**Vulnerability:** Type confusion in Express routes allowed passing arrays as passwords, causing bcrypt.hash and bcrypt.compare to throw uncaught exceptions leading to DoS. Additionally, raw JWT tokens and decoded user information were being logged in the auth middleware.
+**Learning:** Input from `req.body` must be rigorously validated for type (`typeof === 'string'`) before being passed to sensitive functions like `bcrypt`. Sensitive information (tokens, PII) should never be logged using `console.log`.
+**Prevention:** Implement rigorous type checks (`typeof === 'string'`) on all user-supplied inputs and enforce a strict no-logging policy for authentication tokens and user PII.
