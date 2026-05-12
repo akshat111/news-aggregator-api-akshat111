@@ -1,5 +1,11 @@
 const express = require('express');
 require('dotenv').config();
+
+if (!process.env.SECRET_KEY) {
+    console.error("FATAL ERROR: SECRET_KEY is not defined.");
+    process.exit(1);
+}
+
 const app = express();
 const port = 3000;
 
