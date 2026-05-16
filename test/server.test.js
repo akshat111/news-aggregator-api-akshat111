@@ -99,3 +99,21 @@ tap.test('GET /news without token', async (t) => {
 tap.teardown(() => {
     process.exit(0);
 });
+tap.test('POST /users/signup with type confusion (array as password)', async (t) => {
+    const response = await server.post('/users/signup').send({
+        name: mockUser.name,
+        email: 'dos1@test.com',
+        password: [1,2,3]
+    });
+    t.equal(response.status, 400);
+    t.end();
+});
+
+tap.test('POST /users/login with type confusion (object as password)', async (t) => {
+    const response = await server.post('/users/login').send({
+        email: mockUser.email,
+        password: {"length": 100}
+    });
+    t.equal(response.status, 400);
+    t.end();
+});

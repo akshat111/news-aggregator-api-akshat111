@@ -65,6 +65,11 @@ const users = require('./data'); //  data.js yhav se le lega
 router.post('/signup', async (req, res) => {
     const { name, email, password, preferences } = req.body;
 
+    // Validate input types to prevent DoS via bcrypt array/object processing
+    if (typeof name !== 'string' || typeof email !== 'string' || typeof password !== 'string') {
+        return res.status(400).json({ error: 'Invalid input types' });
+    }
+
     // Check for missing fields
     if (!name || !email || !password) {
         return res.status(400).json({ error: 'All fields are required' });
@@ -77,8 +82,8 @@ router.post('/signup', async (req, res) => {
     }
 
     // Validate password length
-    if (password.length < 6) {
-        return res.status(400).json({ error: 'Password must be at least 6 characters long' });
+    if (password.length < 6 || password.length > 72) {
+        return res.status(400).json({ error: 'Password must be between 6 and 72 characters long' });
     }
 
     // Hash and store user
@@ -97,6 +102,12 @@ router.post('/signup', async (req, res) => {
 
 router.post('/login', async (req,res) => {
     const {email, password} = req.body;
+
+    // Validate input types to prevent DoS via bcrypt array/object processing
+    if (typeof email !== 'string' || typeof password !== 'string') {
+        return res.status(400).json({ error: 'Invalid input types' });
+    }
+
     const user = users.find(u => u.email === email);
     if( !user) {
         return res.status(401).json({ error: 'Invalid email or try using registering first'})
