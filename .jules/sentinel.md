@@ -1,0 +1,4 @@
+## 2025-02-14 - Hardcoded Secrets and PII Logging Vulnerabilities
+**Vulnerability:** A hardcoded fallback secret ('Akshat@123') was used for JWT signing if the environment variable was missing. Additionally, sensitive authentication tokens and decoded PII were being logged to the console in the auth middleware.
+**Learning:** Development convenience features (like hardcoded fallbacks and verbose logging of entire tokens/objects) were left in production code, risking unauthenticated access via known secrets and leaking PII in logs. Express apps don't inherently prevent these leaks.
+**Prevention:** Always fail securely (return 500) if required secrets are missing, rather than using fallbacks. Never log full tokens, passwords, or decoded user objects. Log only necessary, sanitized identifiers (like user ID or email context if strictly needed, though avoiding PII is best) and error messages.
