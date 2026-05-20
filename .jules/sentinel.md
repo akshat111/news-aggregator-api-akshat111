@@ -1,0 +1,4 @@
+## 2025-05-20 - [Type Confusion Denial of Service in Bcrypt]
+**Vulnerability:** A Type Confusion Denial of Service (DoS) vulnerability existed in `/users/signup` and `/users/login` endpoints where sending an object (e.g. `{"password": {"length": 10}}`) bypassed length checks and caused an unhandled synchronous exception in `bcrypt.hash` because it only accepts Strings or Buffers, thereby crashing the Node.js process.
+**Learning:** Express.js 4.x does not catch synchronous errors originating inside async routes if a try/catch is missing, meaning validation bypasses that result in unhandled downstream exceptions can lead to completely unauthenticated server crashes.
+**Prevention:** Always enforce strict `typeof value === 'string'` checks for inputs expected to be strings, particularly when passing them directly into sensitive lower-level cryptographic functions like `bcrypt.hash`.
