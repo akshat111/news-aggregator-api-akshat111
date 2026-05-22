@@ -1,0 +1,7 @@
+## 2024-05-22 - Type Confusion DoS in Authentication
+
+**Vulnerability:** The application was vulnerable to Type Confusion DoS in `routes/users.js` during both `/signup` and `/login` because `password`, `email`, and `name` fields were not strictly validated as strings before passing them to `bcrypt.hash()` and `bcrypt.compare()`. An attacker could send an object (e.g. `{ "password": { "length": 1000 } }`) via JSON body. This bypasses the `password.length < 6` check but then crashes the application when passed to `bcrypt`, which explicitly throws an `Error: data must be a string or Buffer` that goes unhandled in Express.js 4.x async route handlers, bringing down the entire server.
+
+**Learning:** Express.js 4.x does not automatically catch unhandled promise rejections or synchronous throws in async route handlers. If input types are not validated (Type Confusion), passing objects to libraries like `bcrypt` that strictly expect strings will cause unhandled exceptions and crash the Node.js process, leading to an easy unauthenticated Denial of Service (DoS) attack.
+
+**Prevention:** Always validate the type of incoming request body fields strictly using `typeof value === 'string'` before performing any operations on them, particularly before passing them to external libraries (like `bcrypt` or regex methods). Also consider using a centralized validation middleware (like `Joi` or `Zod`) and global error handlers to prevent unhandled exceptions from crashing the server.
