@@ -1,0 +1,4 @@
+## 2024-05-18 - [CRITICAL] Fix hardcoded JWT secret and PII log exposure
+**Vulnerability:** A hardcoded fallback secret (`Akshat@123`) was used for JWT signing if the `SECRET_KEY` env var was missing. Additionally, sensitive data including the JWT token and the decoded user object (containing PII) were printed to the console in the authentication middleware.
+**Learning:** Development-time console logs and fallback defaults for secrets often inadvertently bypass environment checks, leading to severe security exposures when promoted to production or if the environment fails to load properly.
+**Prevention:** 1) Fail-fast when critical environment variables (like secrets) are absent by returning a 500 error instead of using insecure fallbacks. 2) Remove or sanitize logging in middleware that processes authentication headers or payload data.
