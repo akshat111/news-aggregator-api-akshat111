@@ -1,0 +1,4 @@
+## 2025-02-14 - Type Confusion and DoS in bcrypt Hash
+**Vulnerability:** The application was passing unvalidated user input (such as `req.body.password`) directly to `bcrypt.hash` and `bcrypt.compare`. An attacker could send an array instead of a string, causing a Type Confusion error in `bcrypt` that crashes the entire Node.js server. Additionally, input lengths were unbounded, leading to potential resource exhaustion (DoS) when hashing extremely long strings.
+**Learning:** Express.js 4.x does not automatically catch unhandled promise rejections. In asynchronous route handlers, an unhandled exception like the one thrown by `bcrypt` when it receives an array causes the server process to exit, resulting in a denial of service.
+**Prevention:** Always enforce strict type checking (`typeof value === 'string'`) and reasonable length limits (e.g., `password.length <= 72`) on user inputs before processing them with sensitive operations like hashing.
