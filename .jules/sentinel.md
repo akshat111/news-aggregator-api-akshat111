@@ -1,0 +1,4 @@
+## 2024-05-24 - Unhandled Rejections in bcrypt due to Type Confusion
+**Vulnerability:** Type Confusion Denial of Service (DoS) in signup and login routes. The server crashes when an object or array is passed as the `password` field because `bcrypt.hash()` and `bcrypt.compare()` strictly require strings and Express does not catch unhandled promise rejections automatically.
+**Learning:** External libraries like `bcrypt` will throw errors when given incorrect input types. When these errors are unhandled promise rejections, they crash the entire Node.js process (starting in Node 15+). Standard validation (like checking if the property exists or has a length) does not protect against this.
+**Prevention:** Always enforce strict type validation (`typeof value === 'string'`) for user inputs before passing them to external or cryptographic libraries, or ensure all route handlers properly try/catch and handle async errors.
