@@ -70,6 +70,14 @@ router.post('/signup', async (req, res) => {
         return res.status(400).json({ error: 'All fields are required' });
     }
 
+    // Type checking and length limits to prevent DoS/Crashes
+    if (typeof name !== 'string' || typeof email !== 'string' || typeof password !== 'string') {
+        return res.status(400).json({ error: 'Invalid input format' });
+    }
+    if (name.length > 100 || email.length > 255 || password.length > 72) {
+        return res.status(400).json({ error: 'Input length exceeds maximum limits' });
+    }
+
     // Validate email format
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!emailRegex.test(email)) {
@@ -97,6 +105,15 @@ router.post('/signup', async (req, res) => {
 
 router.post('/login', async (req,res) => {
     const {email, password} = req.body;
+
+    // Type checking and length limits to prevent DoS/Crashes
+    if (typeof email !== 'string' || typeof password !== 'string') {
+        return res.status(400).json({ error: 'Invalid input format' });
+    }
+    if (email.length > 255 || password.length > 72) {
+        return res.status(400).json({ error: 'Input length exceeds maximum limits' });
+    }
+
     const user = users.find(u => u.email === email);
     if( !user) {
         return res.status(401).json({ error: 'Invalid email or try using registering first'})
@@ -107,7 +124,11 @@ router.post('/login', async (req,res) => {
         return res.status(401).json({ error : 'Wrong password or try using registering first' });
     }
 
-    const token = jwt.sign({email: user.email}, process.env.SECRET_KEY || 'Akshat@123', {expiresIn: '1h'}); //yeh line error
+    if (!process.env.SECRET_KEY) {
+        return res.status(500).json({ error: 'Server configuration error' });
+    }
+
+    const token = jwt.sign({email: user.email}, process.env.SECRET_KEY, {expiresIn: '1h'});
     res.status(200).json({token});
 });
 
