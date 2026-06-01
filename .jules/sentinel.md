@@ -1,0 +1,4 @@
+## 2024-06-01 - Hardcoded JWT Secret & PII Logging
+**Vulnerability:** The application used a hardcoded fallback secret (`Akshat@123`) for signing JWTs if `process.env.SECRET_KEY` was missing. Furthermore, the authentication middleware logged the raw JWT token and the decoded user payload (PII) to the console.
+**Learning:** Developers sometimes add hardcoded fallbacks to prevent local development environments from crashing, but these can inadvertently be deployed to production, compromising the entire authentication scheme. Logging raw request data without filtering often leads to PII and credentials leaking into centralized log aggregators.
+**Prevention:** Fail fast and securely when critical secrets are missing by returning a `500 Internal Server Error`. Never use default or hardcoded fallback secrets. Establish and enforce strict logging guidelines that filter sensitive headers and tokens before they are written.
