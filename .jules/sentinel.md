@@ -1,0 +1,4 @@
+## 2025-06-02 - Removed Hardcoded JWT Secret Fallback and Sensitive Logs
+**Vulnerability:** A hardcoded fallback secret (`Akshat@123`) was used for JWT signing when `SECRET_KEY` was missing from the environment. Additionally, raw JWT tokens and decoded user PII were exposed in application logs.
+**Learning:** Hardcoded cryptographic secrets allow trivial forging of tokens, compromising the entire authentication system. Exposing tokens in logs creates an attack vector via log access.
+**Prevention:** Always fail securely (e.g., return a 500 error) when required cryptographic material is missing, rather than using an insecure fallback. Never log sensitive credentials or PII.
