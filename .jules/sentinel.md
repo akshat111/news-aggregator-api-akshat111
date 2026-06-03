@@ -1,0 +1,4 @@
+## 2025-06-03 - [CRITICAL] Fix hardcoded JWT secret fallback
+**Vulnerability:** A hardcoded secret (`'Akshat@123'`) was used as a fallback to sign JWTs in `routes/users.js` when `process.env.SECRET_KEY` was missing, and the secret was also present in a comment in `middlewares/auth.js`.
+**Learning:** Developers sometimes use their names/personal passwords as fallbacks during development for convenience. This becomes a critical vulnerability if left in the codebase because any attacker who discovers the source code can forge valid JWTs, completely bypassing authentication.
+**Prevention:** Never use hardcoded secrets or fallback default strings in production code, even for convenience. Instead, implement a fail-fast mechanism that verifies the presence of required environment variables (like `SECRET_KEY`) at startup or during execution and explicitly fails (e.g., HTTP 500) without exposing sensitive information.
