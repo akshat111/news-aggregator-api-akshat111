@@ -1,0 +1,4 @@
+## 2024-05-24 - [CRITICAL] Fix hardcoded JWT secret & PII leakage
+**Vulnerability:** A hardcoded fallback secret (`Akshat@123`) was present in `routes/users.js` during JWT signing. Additionally, `console.log` statements in `middlewares/auth.js` were exposing sensitive JWT tokens and decoded user objects (PII) to the application logs.
+**Learning:** Hardcoded secrets present a critical risk of authentication bypass or token forgery if exposed, undermining the entire security posture. Logging PII and tokens violates privacy policies and creates a vector for token hijacking.
+**Prevention:** Fail fast and securely when critical environment variables (like `SECRET_KEY`) are missing, rather than falling back to default/hardcoded values. Never use `console.log` to print sensitive data like auth tokens or user payloads in production environments.
