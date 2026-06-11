@@ -1,5 +1,4 @@
 const jwt = require('jsonwebtoken');
-//const SECRET_KEY = 'Akshat@123';
 
 function authenticationToken(req, res, next) {
     const authHeader = req.headers['authorization'];

@@ -1,0 +1,4 @@
+## 2024-05-31 - [Hardcoded JWT Secret Fallback]
+**Vulnerability:** The application used a hardcoded fallback string (`'Akshat@123'`) for JWT signing (`jwt.sign`) in the `/login` route when `process.env.SECRET_KEY` was missing. Additionally, the secret was present in a comment in `middlewares/auth.js`.
+**Learning:** Using a hardcoded secret fallback completely undermines the security of JWT authentication, allowing anyone who discovers the source code to forge valid tokens and gain unauthorized access as any user. The fallback existed to prevent crashes when the environment wasn't configured properly, prioritizing availability over security.
+**Prevention:** Always use a strict fail-fast mechanism for critical secrets. If `process.env.SECRET_KEY` is missing, the application must return a 500 Server Error and fail securely rather than falling back to an insecure default. Remove all commented-out secrets from the codebase.
