@@ -1,0 +1,4 @@
+## 2026-06-12 - [Remove Hardcoded Secret and PII Leakage]
+**Vulnerability:** A hardcoded fallback secret 'Akshat@123' was used in `jwt.sign` if the `SECRET_KEY` environment variable was missing. Additionally, sensitive data (JWT token and decoded user object) was logged to the console in the auth middleware.
+**Learning:** Hardcoded secrets compromise the security of generated JWT tokens, potentially allowing attackers to forge valid tokens. Logging PII or tokens to the console exposes sensitive data to application logs, leading to potential data breaches. Fail-secure checks were missing when required environment variables were not set.
+**Prevention:** Always validate that required cryptographic environment variables (like `SECRET_KEY`) are set and fail securely with a 500 error if missing. Never include fallback secrets in production code. Strip all console logs containing sensitive information before committing code.
