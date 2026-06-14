@@ -1,0 +1,4 @@
+## 2024-06-14 - [JWT Hardcoded Secret Fallback and Logging]
+**Vulnerability:** The application used a hardcoded fallback string (`Akshat@123`) for signing JWT tokens if the `SECRET_KEY` environment variable was missing. Additionally, sensitive JWT tokens were logged to the console during authentication middleware execution.
+**Learning:** Hardcoded fallbacks undermine the security of environment-based configuration, allowing attackers to forge tokens if the environment is misconfigured. Logging sensitive tokens exposes them to log files, creating a secondary attack vector.
+**Prevention:** Implement fail-fast checks (e.g., `if (!process.env.SECRET_KEY)`) to halt the application safely rather than proceeding insecurely. Never log authentication tokens or PII to standard output or application logs.
