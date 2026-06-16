@@ -65,9 +65,14 @@ const users = require('./data'); //  data.js yhav se le lega
 router.post('/signup', async (req, res) => {
     const { name, email, password, preferences } = req.body;
 
-    // Check for missing fields
-    if (!name || !email || !password) {
-        return res.status(400).json({ error: 'All fields are required' });
+    // Check for missing fields and strict string types to prevent DoS
+    if (!name || !email || !password || typeof name !== 'string' || typeof email !== 'string' || typeof password !== 'string') {
+        return res.status(400).json({ error: 'All fields are required and must be strings' });
+    }
+
+    // Validate lengths to prevent resource exhaustion and bcrypt crash
+    if (name.length > 100 || email.length > 255 || password.length > 72) {
+        return res.status(400).json({ error: 'Input exceeds maximum allowed length' });
     }
 
     // Validate email format
@@ -97,6 +102,17 @@ router.post('/signup', async (req, res) => {
 
 router.post('/login', async (req,res) => {
     const {email, password} = req.body;
+
+    // Check strict string types to prevent DoS
+    if (!email || !password || typeof email !== 'string' || typeof password !== 'string') {
+        return res.status(400).json({ error: 'Email and password are required and must be strings' });
+    }
+
+    // Validate lengths to prevent resource exhaustion and bcrypt crash
+    if (email.length > 255 || password.length > 72) {
+        return res.status(400).json({ error: 'Input exceeds maximum allowed length' });
+    }
+
     const user = users.find(u => u.email === email);
     if( !user) {
         return res.status(401).json({ error: 'Invalid email or try using registering first'})
