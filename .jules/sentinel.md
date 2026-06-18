@@ -1,0 +1,5 @@
+
+## 2024-05-24 - [Information Disclosure via Application Logs]
+**Vulnerability:** Sensitive information, including user JWT tokens, decoded user objects containing Personal Identifiable Information (PII) like email, and cache keys containing user emails, were being logged to the console using `console.log()` in `middlewares/auth.js` and `routes/news.js`.
+**Learning:** Developers frequently use `console.log` for debugging during development but forget to remove them before pushing to production. Logging sensitive tokens and PII exposes them to anyone with access to server logs or monitoring systems, violating the principle of least privilege and data privacy standards.
+**Prevention:** Establish a pre-commit hook or CI pipeline check to scan for and block `console.log` statements in sensitive modules (e.g., auth middlewares). Utilize a robust logging library (like Winston or Pino) that can automatically redact or mask sensitive fields (tokens, passwords, PII) before writing to log outputs.
