@@ -1,0 +1,4 @@
+## 2024-05-28 - Hardcoded Fallback Secrets and PII Leakage
+**Vulnerability:** The application used a hardcoded fallback string (`'Akshat@123'`) for JWT signing when `process.env.SECRET_KEY` was missing, and logged raw JWTs and decoded PII (user emails) in `middlewares/auth.js`.
+**Learning:** Using a fallback for missing environment variables is a critical security risk because it guarantees that production instances without proper configuration will share a single, discoverable hardcoded key. Moreover, console.logs meant for debugging can quietly exfiltrate sensitive tokens and user data.
+**Prevention:** Always fail-fast (e.g., return a 500 error or crash) if critical security configuration is missing instead of defaulting to a hardcoded string. Review debugging logs to ensure no PII or tokens are outputted to application logs.
