@@ -1,0 +1,4 @@
+## 2024-05-24 - [Hardcoded JWT Secret Fallback]
+**Vulnerability:** The application used a hardcoded fallback string (`'Akshat@123'`) for JWT signing (`jwt.sign`) if the `SECRET_KEY` environment variable was missing. It also missed an explicit fail-safe in the verification phase (`jwt.verify`).
+**Learning:** This existed because fallback defaults were incorrectly left in production code during development instead of implementing a fail-fast mechanism. Consequently, tokens could be securely verified against the fallback, granting potentially unauthorized access if an attacker guesses the default string.
+**Prevention:** Always enforce fail-fast checks (`if (!process.env.SECRET_KEY) return 500;`) before signing or verifying tokens, and never use hardcoded fallbacks for cryptographic secrets in production.
