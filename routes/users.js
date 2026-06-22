@@ -107,7 +107,13 @@ router.post('/login', async (req,res) => {
         return res.status(401).json({ error : 'Wrong password or try using registering first' });
     }
 
-    const token = jwt.sign({email: user.email}, process.env.SECRET_KEY || 'Akshat@123', {expiresIn: '1h'}); //yeh line error
+    // 🛡️ SECURITY: Fail securely if SECRET_KEY is missing, no hardcoded fallbacks
+    if (!process.env.SECRET_KEY) {
+        console.error('CRITICAL: SECRET_KEY is not defined in environment variables.');
+        return res.status(500).json({ error: 'Internal server error during authentication' });
+    }
+
+    const token = jwt.sign({email: user.email}, process.env.SECRET_KEY, {expiresIn: '1h'});
     res.status(200).json({token});
 });
 
