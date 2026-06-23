@@ -1,0 +1,4 @@
+## 2024-05-18 - Express.js Type Confusion DoS via bcrypt
+**Vulnerability:** The application was vulnerable to a Denial of Service (DoS) attack where providing an object (e.g., `{ foo: 'bar' }`) instead of a string for the `password` field in `/users/signup` or `/users/login` routes caused `bcrypt.hash()` and `bcrypt.compare()` to throw unhandled exceptions, crashing the entire Express server.
+**Learning:** In Express.js 4.x, unhandled promise rejections or exceptions in `async` route handlers crash the entire Node.js process unless explicitly caught. `bcrypt` expects strings or Buffers and throws synchronously or rejects asynchronously when given wrong types.
+**Prevention:** Always enforce strict type checking (e.g., `typeof value === 'string'`) and length limits on inputs *before* passing them to sensitive functions like `bcrypt`. Use `try/catch` blocks in `async` Express route handlers to prevent process crashes.
