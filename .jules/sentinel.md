@@ -1,0 +1,4 @@
+## 2024-06-27 - [Hardcoded Secret Fallback & PII Exposure]
+**Vulnerability:** Found hardcoded fallback value ('Akshat@123') for JWT signing secret in routes/users.js, and sensitive data exposure via console logs containing JWT tokens, decoded payload, and PII (user email in cache keys) in middlewares/auth.js and routes/news.js.
+**Learning:** Using `|| 'secret'` as a fallback for missing environment variables is a critical anti-pattern that can silently undermine the security of authentication systems if deployment configuration is incomplete. Sensitive data must never be logged.
+**Prevention:** Implement "fail-fast" behavior for critical security configuration like `process.env.SECRET_KEY` by returning 500 internal server errors immediately when they are missing. Audit logging statements to ensure sensitive data and PII are stripped.
