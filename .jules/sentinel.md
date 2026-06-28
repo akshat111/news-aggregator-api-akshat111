@@ -1,0 +1,4 @@
+## 2024-06-28 - Stop Using Hardcoded Secret Fallbacks and Leaking Sensitive Data
+**Vulnerability:** A hardcoded fallback JWT secret ('Akshat@123') was used in `routes/users.js` during signing, and `middlewares/auth.js` lacked checks, which could lead to unauthorized access. Sensitive tokens and decoded PII were additionally logged in the middleware.
+**Learning:** Development settings and testing code (e.g., hardcoded secrets or debugging logs) must not leak into production logic. Relying on short-circuit operators (`|| 'secret'`) bypassing configuration management leads to significant vulnerabilities.
+**Prevention:** Strictly enforce existence checks on sensitive environment variables (`process.env.SECRET_KEY`) to cause a fail-fast behavior (status 500) rather than using fallbacks. Disallow the printing of tokens, passwords, and decoded payloads to the application logs or standard output.
