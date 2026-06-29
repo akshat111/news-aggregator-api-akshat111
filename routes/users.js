@@ -70,6 +70,16 @@ router.post('/signup', async (req, res) => {
         return res.status(400).json({ error: 'All fields are required' });
     }
 
+    // Type validation to prevent DoS via type confusion
+    if (typeof name !== 'string' || typeof email !== 'string' || typeof password !== 'string') {
+        return res.status(400).json({ error: 'Invalid input types' });
+    }
+
+    // Length validation to prevent DoS and bcrypt limits
+    if (name.length > 100 || email.length > 255 || password.length > 72) {
+        return res.status(400).json({ error: 'Input lengths exceed limits' });
+    }
+
     // Validate email format
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!emailRegex.test(email)) {
@@ -97,6 +107,17 @@ router.post('/signup', async (req, res) => {
 
 router.post('/login', async (req,res) => {
     const {email, password} = req.body;
+
+    // Type validation to prevent DoS via type confusion
+    if (typeof email !== 'string' || typeof password !== 'string') {
+        return res.status(400).json({ error: 'Invalid input types' });
+    }
+
+    // Length validation
+    if (email.length > 255 || password.length > 72) {
+        return res.status(400).json({ error: 'Input lengths exceed limits' });
+    }
+
     const user = users.find(u => u.email === email);
     if( !user) {
         return res.status(401).json({ error: 'Invalid email or try using registering first'})
