@@ -1,0 +1,4 @@
+## 2025-02-28 - Hardcoded JWT Secret Fallback and Sensitive Data Logging
+**Vulnerability:** A hardcoded secret ('Akshat@123') was used as a fallback for JWT signing in `routes/users.js` if the `SECRET_KEY` environment variable was missing. Additionally, `middlewares/auth.js` logged raw JWTs and decoded user payloads (PII) to the console.
+**Learning:** Hardcoded secrets provide a false sense of security and allow deterministic token forgery if the environment is misconfigured. Logging authentication artifacts exposes sensitive data to monitoring systems.
+**Prevention:** Always fail-fast (e.g., return a 500 error) when critical security configurations like `SECRET_KEY` are missing, rather than falling back to weak defaults. Implement strict code review policies to block logging of tokens, passwords, or PII.
