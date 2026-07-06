@@ -1,0 +1,4 @@
+## 2024-07-06 - Hardcoded JWT Secret & Sensitive Data Exposure in Logs
+**Vulnerability:** A hardcoded secret (`Akshat@123`) was used as a fallback for JWT signing if `process.env.SECRET_KEY` was missing. Furthermore, the authentication middleware logged raw JWT tokens and decoded user objects containing PII to standard output.
+**Learning:** Hardcoded fallbacks are often added during development for convenience but present a severe security risk if deployed. Logging objects for debugging can inadvertently expose sensitive data if not removed before production.
+**Prevention:** Always implement fail-fast mechanisms for missing cryptographic secrets (e.g., throw a 500 error if `SECRET_KEY` is undefined). Use specialized logging libraries with data redaction and strictly avoid logging authorization headers or user payloads.
