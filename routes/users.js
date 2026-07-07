@@ -70,6 +70,10 @@ router.post('/signup', async (req, res) => {
         return res.status(400).json({ error: 'All fields are required' });
     }
 
+    if (typeof password !== 'string') {
+        return res.status(400).json({ error: 'Password must be a string' });
+    }
+
     // Validate email format
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!emailRegex.test(email)) {
@@ -102,12 +106,20 @@ router.post('/login', async (req,res) => {
         return res.status(401).json({ error: 'Invalid email or try using registering first'})
     }
 
+    if (typeof password !== 'string') {
+        return res.status(400).json({ error: 'Password must be a string' });
+    }
+
     const valid = await bcrypt.compare(password, user.password);
     if(!valid) {
         return res.status(401).json({ error : 'Wrong password or try using registering first' });
     }
 
-    const token = jwt.sign({email: user.email}, process.env.SECRET_KEY || 'Akshat@123', {expiresIn: '1h'}); //yeh line error
+    if (!process.env.SECRET_KEY) {
+        return res.status(500).json({ error: 'Internal server error' });
+    }
+
+    const token = jwt.sign({email: user.email}, process.env.SECRET_KEY, {expiresIn: '1h'});
     res.status(200).json({token});
 });
 
